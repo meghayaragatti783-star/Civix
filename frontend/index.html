@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karnataka Seva Mitra - Citizen Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <div class="header-badge-3d">🏛️</div>
+    <h1 id="siteTitle">Karnataka Seva Mitra</h1>
+    <p id="siteSubtitle">Your Guide to Government Services</p>
+</header>
+
+<nav>
+    <a href="#home" id="navHome">Home</a>
+    <a href="#services" id="navServices">Services</a>
+    <a href="#complaint" id="navComplaint">Complaints</a>
+</nav>
+
+<div class="language">
+    <label id="languageLabel" for="languageSelect">Select Language: </label>
+    <select id="languageSelect" onchange="changeLanguage()">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ</option>
+        <option value="hi">हिन्दी</option>
+    </select>
+</div>
+
+<section class="hero" id="home">
+    <h2 id="heroTitle">Welcome to Karnataka Seva Mitra</h2>
+    <p id="heroText">Access step-by-step guides, sample documents, and official portals in one place.</p>
+</section>
+
+<div class="container">
+
+    <section class="search-area">
+        <h2 class="section-title" id="searchTitle">Search Government Services</h2>
+
+        <input type="text" id="searchInput"
+        placeholder="Search services in English, Kannada or Hindi..."
+        oninput="searchServices()">
+
+        <div class="button-group">
+            <button type="button" onclick="startVoiceSearch()" id="voiceSearchButton">
+                🎤 Voice Search
+            </button>
+
+            <button type="button" class="stop" onclick="stopVoice()" id="stopVoiceButton">
+                🔇 Stop Voice
+            </button>
+        </div>
+
+        <p class="voice-status" id="voiceStatus"></p>
+    </section>
+
+    <section id="services">
+        <h2 class="section-title" id="servicesTitle">Available Services</h2>
+        <div class="service-grid" id="serviceList"></div>
+    </section>
+
+    <section id="complaint" class="complaint-section">
+        <h2 class="section-title" id="complaintTitle">Submit a Complaint</h2>
+
+        <form id="complaintForm">
+            <label id="nameLabel" for="personName">Full Name</label>
+            <input type="text" id="personName" required>
+
+            <label id="phoneLabel" for="phone">Mobile Number</label>
+            <input type="tel" id="phone" pattern="[0-9]{10}" maxlength="10" required>
+
+            <label id="categoryLabel" for="complaintCategory">Complaint Category</label>
+            <select id="complaintCategory" required>
+                <option value="">Select Category</option>
+            </select>
+
+            <label id="descriptionLabel" for="complaintDescription">Complaint Description</label>
+            <textarea id="complaintDescription" rows="4" required></textarea>
+
+            <div class="audio-recorder">
+                <h3 id="recordTitle">Record Your Complaint</h3>
+                <p id="recordHelp">You can record your complaint using your microphone.</p>
+
+                <div class="button-group">
+                    <button type="button" class="success" onclick="startRecording()" id="startRecordButton">
+                        🎙 Start Recording
+                    </button>
+
+                    <button type="button" class="stop" onclick="stopRecording()" id="stopRecordButton" disabled>
+                        ⏹ Stop Recording
+                    </button>
+
+                    <button type="button" class="secondary" onclick="deleteRecording()" id="deleteRecordButton" disabled>
+                        Delete Recording
+                    </button>
+                </div>
+
+                <p class="recording-status" id="recordingStatus"></p>
+                <audio id="audioPreview" controls></audio>
+            </div>
+
+            <button type="submit" id="submitButton">Submit Complaint</button>
+            <div id="result"></div>
+        </form>
+    </section>
+
+</div>
+
+<!-- Interactive 3D Modal Overlay for Service Details & Sample Document -->
+<div class="modal-overlay" id="serviceModal" onclick="handleBackdropClick(event)">
+    <div class="details-box" id="detailsBox" role="dialog" aria-modal="true"></div>
+</div>
+
+<footer>
+    <p id="footerText">Karnataka Seva Mitra | Community Project</p>
+    <p id="footerNote">An information portal to help citizens understand government services.</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
