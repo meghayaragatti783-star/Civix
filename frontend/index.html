@@ -16,9 +16,11 @@
 </header>
 
 <nav>
+    <a href="/landing.html" id="nav3d">3D Home</a>
     <a href="#home" id="navHome">Home</a>
     <a href="#services" id="navServices">Services</a>
     <a href="#complaint" id="navComplaint">Complaints</a>
+    <a href="https://civix1.onrender.com/api/export/excel" target="_blank" rel="noopener" id="navExcel">📊 Excel Report</a>
 </nav>
 
 <div class="language">
@@ -63,6 +65,7 @@
     </section>
 
     <section id="complaint" class="complaint-section">
+        <span id="complaints"></span>
         <h2 class="section-title" id="complaintTitle">Submit a Complaint</h2>
 
         <form id="complaintForm">
@@ -119,6 +122,13 @@
     <p id="footerNote">An information portal to help citizens understand government services.</p>
 </footer>
 
+<script>
+    // Global backend URL for script.js (local origin on localhost, Render backend in production)
+    window.API_BASE =
+        window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+            ? ""
+            : "https://civix1.onrender.com";
+</script>
 <script src="script.js"></script>
 
 </body>
