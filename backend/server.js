@@ -20,14 +20,22 @@ if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Middleware
-app.use(cors());
+// CORS Configuration (allows separate Render Static Site + local development)
+app.use(cors({
+    origin: "*",
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+app.options("*", cors());
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve frontend assets without auto-serving index.html on "/" (so "/" loads landing.html)
-app.use(express.static(frontendDir, { index: false }));
+// Serve uploaded voice recordings and local frontend files (if present)
 app.use("/uploads", express.static(uploadDir));
+if (fs.existsSync(frontendDir)) {
+    app.use(express.static(frontendDir, { index: false }));
+}
 
 // Configure Multer for voice complaint audio (.webm)
 const storage = multer.diskStorage({
@@ -155,7 +163,6 @@ async function syncLocalExcelFile() {
         const workbook = await buildExcelWorkbook();
         await workbook.xlsx.writeFile(excelFilePath);
     } catch (err) {
-        // Ignore EBUSY if complaints_readable.xlsx is currently open in Excel
         console.warn("⚠️ Could not overwrite local Excel file (may be open):", err.message);
     }
 }
@@ -190,18 +197,47 @@ async function initDatabase() {
     console.log("✅ Connected to SQLite database:", dbFilePath);
 }
 
-// Frontend Page Routes (Works both locally on port 5500 and in the cloud)
+// Root & Health Routes (Safe whether frontend is co-hosted or deployed separately)
 app.get("/", (req, res) => {
     const landingPath = path.join(frontendDir, "landing.html");
+    const indexPath = path.join(frontendDir, "index.html");
+
     if (fs.existsSync(landingPath)) {
         return res.sendFile(landingPath);
     }
-    return res.sendFile(path.join(frontendDir, "index.html"));
+    if (fs.existsSync(indexPath)) {
+        return res.sendFile(indexPath);
+    }
+    return res.json({
+        success: true,
+        service: "Karnataka Seva Mitra Backend API",
+        endpoints: {
+            health: "/api/health",
+            complaints: "/api/complaints",
+            excelExport: "/api/export/excel"
+        }
+    });
 });
 
 app.get(["/portal", "/index.html"], async (req, res) => {
+    const indexPath = path.join(frontendDir, "index.html");
+    if (!fs.existsSync(indexPath)) {
+        return res.status(404).json({
+            success: false,
+            message: "Frontend is hosted separately. Open your Render Static Site URL."
+        });
+    }
     await syncLocalExcelFile();
-    res.sendFile(path.join(frontendDir, "index.html"));
+    return res.sendFile(indexPath);
+});
+
+app.get("/api/health", (req, res) => {
+    res.json({
+        success: true,
+        status: "online",
+        databaseReady: Boolean(db),
+        timestamp: new Date().toISOString()
+    });
 });
 
 // API 1: Submit a Complaint (Form Data + Optional Voice Recording)
@@ -325,10 +361,9 @@ app.get("/api/export/excel", async (req, res) => {
 initDatabase()
     .then(() => {
         app.listen(PORT, () => {
-            console.log(`🚀 Karnataka Seva Mitra running at http://localhost:${PORT}`);
-            console.log(`🌐 3D Landing Page: http://localhost:${PORT}/`);
-            console.log(`📋 Citizen Portal:  http://localhost:${PORT}/portal`);
-            console.log(`📊 Excel Download:  http://localhost:${PORT}/api/export/excel`);
+            console.log(`🚀 Karnataka Seva Mitra running on port ${PORT}`);
+            console.log(`🩺 Health Check:   http://localhost:${PORT}/api/health`);
+            console.log(`📊 Excel Download: http://localhost:${PORT}/api/export/excel`);
         });
     })
     .catch((err) => {
