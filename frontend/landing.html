@@ -316,7 +316,7 @@
       cursor: pointer;
     }
 
-    #lookup-output {
+    #ref-result {
       margin-top: 1rem;
       padding: 0.95rem;
       border-radius: 10px;
@@ -388,7 +388,7 @@
       <div id="track-box" class="lookup-panel">
         <h3 style="color: var(--ka-yellow); font-size: 1.15rem;" id="t-track-title">Instant Reference ID Lookup</h3>
         <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;" id="t-track-desc">
-          Enter a reference ID such as <strong>KSM-718880</strong> to check its stored status from your local database.
+          Enter a reference ID such as <strong>KSM-718880</strong> to check its stored status from the database.
         </p>
         <div class="lookup-form">
           <input type="text" id="ref-input" placeholder="e.g. KSM-718880" />
@@ -405,7 +405,11 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    const API_BASE = window.location.port === "3000" ? "" : "http://localhost:3000";
+    // Uses local origin on localhost/127.0.0.1 and connects to Render backend in production
+    const API_BASE =
+      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+        ? ""
+        : "https://civix1.onrender.com";
 
     const content = {
       en: {
@@ -422,7 +426,7 @@
         secFeatures: "Core Platform Features",
         listen: "🔊 Listen Guide",
         trackTitle: "Instant Reference ID Lookup",
-        trackDesc: "Enter a reference ID such as KSM-718880 to check its stored status from your local database.",
+        trackDesc: "Enter a reference ID such as KSM-718880 to check its stored status from the database.",
         checkBtn: "Check Status",
         footer: "Karnataka Seva Mitra • Interactive 3D Landing Page",
         speechLang: "en-IN",
