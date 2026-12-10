@@ -159,7 +159,7 @@ function createSampleDocSVG({ headerBg, badge, title, subtitle, fields, footerNo
     </svg>`;
 }
 
-// 3. All 10 Government Services Data
+// 3. All Government Services Data
 const servicesData = [
     {
         id: "birth-certificate",
@@ -755,6 +755,13 @@ const servicesData = [
     }
 ];
 
+const API_BASE =
+    typeof window.API_BASE === "string"
+        ? window.API_BASE
+        : (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+            ? ""
+            : "https://civix1.onrender.com");
+
 let currentLang = "en";
 let recognition = null;
 let mediaRecorder = null;
@@ -1119,7 +1126,7 @@ function deleteRecording() {
     document.getElementById("recordingStatus").textContent = "Recording deleted.";
 }
 
-// 12. Complaint Form Submission (Connected to Node.js + MySQL Backend)
+// 12. Complaint Form Submission (Connected to Render / Node.js Backend)
 document.getElementById("complaintForm").addEventListener("submit", async function (event) {
     event.preventDefault();
 
@@ -1149,7 +1156,7 @@ document.getElementById("complaintForm").addEventListener("submit", async functi
     submitBtn.textContent = translations[currentLang].submittingText;
 
     try {
-        const response = await fetch("/api/complaints", {
+        const response = await fetch(`${API_BASE}/api/complaints`, {
             method: "POST",
             body: formData
         });
@@ -1160,12 +1167,17 @@ document.getElementById("complaintForm").addEventListener("submit", async functi
             throw new Error(data.message || "Submission failed");
         }
 
+        const audioLinkHtml = data.audioUrl
+            ? `<p>Audio File: <a href="${API_BASE}${data.audioUrl}" target="_blank" rel="noopener">Listen Recording</a></p>`
+            : "";
+
         resultDiv.className = "result-success";
         resultDiv.innerHTML = `
             <p><strong>${data.message}</strong></p>
             <p>Reference ID: <strong>${data.referenceId}</strong></p>
             <p>Applicant: ${name} (${phone}) | Category: ${categoryText}</p>
             <p>Voice Attachment: ${data.hasAudio ? "Saved in Database" : "None"}</p>
+            ${audioLinkHtml}
         `;
 
         this.reset();
