@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnataka Seva Mitra — 3D Civic & Voice Portal</title>
+  <style>
+    :root {
+      --ka-yellow: #facc15;
+      --ka-red: #ef4444;
+      --ka-blue: #38bdf8;
+      --bg-dark: #060a14;
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(250, 204, 21, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    #canvas-3d {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Navbar */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 20;
+      background: rgba(6, 10, 20, 0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .ka-flag {
+      width: 28px;
+      height: 18px;
+      border-radius: 4px;
+      background: linear-gradient(to bottom, var(--ka-yellow) 50%, var(--ka-red) 50%);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ka-yellow);
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active,
+    .lang-btn:hover {
+      background: var(--ka-yellow);
+      color: #090d16;
+      border-color: var(--ka-yellow);
+      font-weight: 700;
+    }
+
+    /* Main Content Over 3D Scene */
+    main {
+      position: relative;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      padding: 6.5rem 1.5rem 3rem;
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero-box {
+      max-width: 610px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid var(--card-border);
+      color: var(--ka-yellow);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1.15rem;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.7rem);
+      line-height: 1.12;
+      font-weight: 800;
+      margin-bottom: 1.1rem;
+      background: linear-gradient(135deg, #ffffff 30%, #facc15 72%, #f87171 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-copy {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin-bottom: 1.85rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .btn-gold {
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--ka-yellow), #eab308);
+      color: #090d16;
+      font-weight: 700;
+      padding: 0.88rem 1.65rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(250, 204, 21, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-glass {
+      text-decoration: none;
+      background: var(--card-bg);
+      color: #f8fafc;
+      font-weight: 600;
+      padding: 0.88rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-glass:hover {
+      transform: translateY(-2px);
+      border-color: var(--ka-yellow);
+    }
+
+    /* Feature & Quick Lookup Section */
+    .section-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4.5rem;
+      pointer-events: auto;
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      margin-bottom: 1.35rem;
+      color: #fff;
+    }
+
+    .grid-3d {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card-3d {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 1.4rem;
+      backdrop-filter: blur(14px);
+      transition: transform 0.16s ease, border-color 0.25s ease;
+      transform-style: preserve-3d;
+    }
+
+    .card-3d:hover {
+      border-color: var(--card-border);
+    }
+
+    .card-3d h3 {
+      color: var(--ka-yellow);
+      font-size: 1.06rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-3d p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+
+    .audio-chip {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .audio-chip:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* Live Status Lookup Strip */
+    .lookup-panel {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(14px);
+      max-width: 680px;
+    }
+
+    .lookup-form {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .lookup-form input {
+      flex: 1;
+      min-width: 210px;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .lookup-form button {
+      padding: 0.7rem 1.3rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--ka-yellow);
+      color: #090d16;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #lookup-output {
+      margin-top: 1rem;
+      padding: 0.95rem;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(6, 10, 20, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas-3d"></canvas>
+
+  <header>
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="ka-flag"></span>
+        <span id="t-brand">Karnataka Seva Mitra</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#top" id="t-nav-3d">3D Home</a>
+        <a href="/index.html" id="t-nav-portal">Full Portal</a>
+        <a href="#features" id="t-nav-features">Features</a>
+        <a href="#track-box" id="t-nav-track">Track ID</a>
+      </nav>
+
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="kn">ಕನ್ನಡ</button>
+        <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-box">
+          <span class="pill" id="t-pill">Karnataka Seva Mitra • 3D Citizen Gateway</span>
+          <h1 id="t-title">Citizen Services, Voice Complaints & Live Tracking</h1>
+          <p class="hero-copy" id="t-sub">
+            Navigate Karnataka civic services in English, Kannada, or Hindi, listen to spoken guides, record voice grievances, and check your KSM reference ID in real time.
+          </p>
+          <div class="cta-row">
+            <a href="/index.html#complaints" class="btn-gold" id="t-cta-main">Submit Voice Complaint →</a>
+            <a href="/index.html" class="btn-glass" id="t-cta-sec">Open Service Portal</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section-wrap">
+      <h2 class="section-title" id="t-sec-features">Core Platform Features</h2>
+      <div class="grid-3d" id="feature-cards"></div>
+
+      <div id="track-box" class="lookup-panel">
+        <h3 style="color: var(--ka-yellow); font-size: 1.15rem;" id="t-track-title">Instant Reference ID Lookup</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;" id="t-track-desc">
+          Enter a reference ID such as <strong>KSM-718880</strong> to check its stored status from your local database.
+        </p>
+        <div class="lookup-form">
+          <input type="text" id="ref-input" placeholder="e.g. KSM-718880" />
+          <button type="button" id="ref-btn">Check Status</button>
+        </div>
+        <div id="ref-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="t-footer">Karnataka Seva Mitra • Interactive 3D Landing Page</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const API_BASE = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+    const content = {
+      en: {
+        brand: "Karnataka Seva Mitra",
+        nav3d: "3D Home",
+        navPortal: "Full Portal",
+        navFeatures: "Features",
+        navTrack: "Track ID",
+        pill: "Karnataka Seva Mitra • 3D Citizen Gateway",
+        title: "Citizen Services, Voice Complaints & Live Tracking",
+        sub: "Navigate Karnataka civic services in English, Kannada, or Hindi, listen to spoken guides, record voice grievances, and check your KSM reference ID in real time.",
+        ctaMain: "Submit Voice Complaint →",
+        ctaSec: "Open Service Portal",
+        secFeatures: "Core Platform Features",
+        listen: "🔊 Listen Guide",
+        trackTitle: "Instant Reference ID Lookup",
+        trackDesc: "Enter a reference ID such as KSM-718880 to check its stored status from your local database.",
+        checkBtn: "Check Status",
+        footer: "Karnataka Seva Mitra • Interactive 3D Landing Page",
+        speechLang: "en-IN",
+        cards: [
+          {
+            title: "🎙️ Voice Grievance Recording",
+            desc: "Record complaints directly through your microphone and submit with an auto-generated KSM reference ID."
+          },
+          {
+            title: "🌐 English, ಕನ್ನಡ & हिन्दी",
+            desc: "Switch interface language and text-to-speech narration across English, Kannada, and Hindi."
+          },
+          {
+            title: "🔎 KSM Reference Tracking",
+            desc: "Look up complaint details and status anytime using your unique KSM reference number."
+          }
+        ]
+      },
+      kn: {
+        brand: "ಕರ್ನಾಟಕ ಸೇವಾ ಮಿತ್ರ",
+        nav3d: "3D ಮುಖಪುಟ",
+        navPortal: "ಪೂರ್ಣ ಪೋರ್ಟಲ್",
+        navFeatures: "ವೈಶಿಷ್ಟ್ಯಗಳು",
+        navTrack: "ಐಡಿ ಹುಡುಕಿ",
+        pill: "ಕರ್ನಾಟಕ ಸೇವಾ ಮಿತ್ರ • 3D ನಾಗರಿಕ ದ್ವಾರ",
+        title: "ನಾಗರಿಕ ಸೇವೆಗಳು, ಧ್ವನಿ ದೂರುಗಳು ಮತ್ತು ಲೈವ್ ಟ್ರ್ಯಾಕಿಂಗ್",
+        sub: "ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಹಿಂದಿಯಲ್ಲಿ ಸೇವೆಗಳ ಮಾಹಿತಿ ಪಡೆಯಿರಿ, ಆಡಿಯೋ ಗೈಡ್ ಕೇಳಿ, ಧ್ವನಿ ದೂರು ದಾಖಲಿಸಿ ಮತ್ತು KSM ಐಡಿ ಪರಿಶೀಲಿಸಿ.",
+        ctaMain: "ಧ್ವನಿ ದೂರು ಸಲ್ಲಿಸಿ →",
+        ctaSec: "ಸೇವಾ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ",
+        secFeatures: "ಪ್ರಮುಖ ವೈಶಿಷ್ಟ್ಯಗಳು",
+        listen: "🔊 ಆಡಿಯೋ ಕೇಳಿ",
+        trackTitle: "ತಕ್ಷಣದ ರೆಫರೆನ್ಸ್ ಐಡಿ ಪರಿಶೀಲನೆ",
+        trackDesc: "ನಿಮ್ಮ ದೂರಿನ ಸ್ಥಿತಿ ನೋಡಲು KSM-718880 ನಂತಹ ರೆಫರೆನ್ಸ್ ಐಡಿ ನಮೂದಿಸಿ.",
+        checkBtn: "ಸ್ಥಿತಿ ನೋಡಿ",
+        footer: "ಕರ್ನಾಟಕ ಸೇವಾ ಮಿತ್ರ • 3D ನಾಗರಿಕ ವೆಬ್ ಪುಟ",
+        speechLang: "kn-IN",
+        cards: [
+          {
+            title: "🎙️ ಧ್ವನಿ ದೂರು ರೆಕಾರ್ಡಿಂಗ್",
+            desc: "ಮೈಕ್ರೊಫೋನ್ ಮೂಲಕ ದೂರು ರೆಕಾರ್ಡ್ ಮಾಡಿ ಮತ್ತು ತಕ್ಷಣದ KSM ರೆಫರೆನ್ಸ್ ಐಡಿ ಪಡೆಯಿರಿ."
+          },
+          {
+            title: "🌐 ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಹಿಂದಿ",
+            desc: "ಭಾಷೆ ಮತ್ತು ಆಡಿಯೋ ವಿವರಣೆಯನ್ನು ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ ಸುಲಭವಾಗಿ ಬದಲಾಯಿಸಿ."
+          },
+          {
+            title: "🔎 KSM ಟ್ರ್ಯಾಕಿಂಗ್",
+            desc: "ನಿಮ್ಮ KSM ರೆಫರೆನ್ಸ್ ಸಂಖ್ಯೆ ಬಳಸಿ ದೂರಿನ ವಿವರ ಮತ್ತು ಸ್ಥಿತಿಯನ್ನು ತಕ್ಷಣ ಪರಿಶೀಲಿಸಿ."
+          }
+        ]
+      },
+      hi: {
+        brand: "कर्नाटक सेवा मित्र",
+        nav3d: "3D होम",
+        navPortal: "मुख्य पोर्टल",
+        navFeatures: "विशेषताएं",
+        navTrack: "आईडी जांचें",
+        pill: "कर्नाटक सेवा मित्र • 3D नागरिक पोर्टल",
+        title: "नागरिक सेवाएं, वॉयस शिकायतें और लाइव ट्रैकिंग",
+        sub: "हिंदी, कन्नड़ या अंग्रेज़ी में सेवाएं देखें, ऑडियो गाइड सुनें, वॉयस शिकायत दर्ज करें और KSM आईडी ट्रैक करें।",
+        ctaMain: "वॉयस शिकायत दर्ज करें →",
+        ctaSec: "पोर्टल खोलें",
+        secFeatures: "मुख्य विशेषताएं",
+        listen: "🔊 गाइड सुनें",
+        trackTitle: "तुरंत रेफरेंस आईडी जांचें",
+        trackDesc: "अपनी शिकायत की स्थिति जानने के लिए KSM-718880 जैसी रेफरेंस आईडी दर्ज करें।",
+        checkBtn: "स्थिति जांचें",
+        footer: "कर्नाटक सेवा मित्र • 3D लैंडिंग पेज",
+        speechLang: "hi-IN",
+        cards: [
+          {
+            title: "🎙️ वॉयस शिकायत रिकॉर्डिंग",
+            desc: "माइक्रोफ़ोन से शिकायत रिकॉर्ड करें और तुरंत KSM रेफरेंस आईडी प्राप्त करें।"
+          },
+          {
+            title: "🌐 अंग्रेज़ी, कन्नड़ और हिन्दी",
+            desc: "भाषा और ऑडियो गाइड को अंग्रेज़ी, कन्नड़ और हिन्दी के बीच आसानी से बदलें।"
+          },
+          {
+            title: "🔎 KSM स्टेटस ट्रैकिंग",
+            desc: "अपने KSM रेफरेंस नंबर से शिकायत की स्थिति और विवरण तुरंत देखें।"
+          }
+        ]
+      }
+    };
+
+    let lang = "en";
+
+    function renderCards() {
+      const wrap = document.getElementById("feature-cards");
+      const d = content[lang];
+      wrap.innerHTML = "";
+      d.cards.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "card-3d";
+        div.innerHTML = `
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+          <button type="button" class="audio-chip">${d.listen}</button>
+        `;
+        div.querySelector(".audio-chip").addEventListener("click", () => {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(`${c.title}.${c.desc}`);
+          u.lang = d.speechLang;
+          window.speechSynthesis.speak(u);
+        });
+        div.addEventListener("mousemove", (e) => {
+          const r = div.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          div.style.transform = `perspective(700px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-3px)`;
+        });
+        div.addEventListener("mouseleave", () => {
+          div.style.transform = "perspective(700px) rotateY(0deg) rotateX(0deg) translateY(0px)";
+        });
+        wrap.appendChild(div);
+      });
+    }
+
+    function setLanguage(nextLang) {
+      lang = nextLang;
+      const d = content[lang];
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+      document.getElementById("t-brand").textContent = d.brand;
+      document.getElementById("t-nav-3d").textContent = d.nav3d;
+      document.getElementById("t-nav-portal").textContent = d.navPortal;
+      document.getElementById("t-nav-features").textContent = d.navFeatures;
+      document.getElementById("t-nav-track").textContent = d.navTrack;
+      document.getElementById("t-pill").textContent = d.pill;
+      document.getElementById("t-title").textContent = d.title;
+      document.getElementById("t-sub").textContent = d.sub;
+      document.getElementById("t-cta-main").textContent = d.ctaMain;
+      document.getElementById("t-cta-sec").textContent = d.ctaSec;
+      document.getElementById("t-sec-features").textContent = d.secFeatures;
+      document.getElementById("t-track-title").textContent = d.trackTitle;
+      document.getElementById("t-track-desc").textContent = d.trackDesc;
+      document.getElementById("ref-btn").textContent = d.checkBtn;
+      document.getElementById("t-footer").textContent = d.footer;
+      renderCards();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
+    // Live Reference Lookup against Express/SQLite API
+    document.getElementById("ref-btn").addEventListener("click", async () => {
+      const code = document.getElementById("ref-input").value.trim();
+      const out = document.getElementById("ref-result");
+      if (!code) return;
+      out.style.display = "block";
+      out.textContent = "Checking...";
+      try {
+        const res = await fetch(`${API_BASE}/api/complaints/${encodeURIComponent(code)}`);
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : {};
+        if (!res.ok) throw new Error(data.error || data.message || "Not found");
+        const item = data.complaint || data;
+        out.innerHTML = `
+          <strong>ID:</strong> ${item.reference_id || code} &nbsp;|&nbsp;
+          <strong>Status:</strong> ${item.status || "Pending"}<br/>
+          <strong>Applicant:</strong> ${item.full_name || "-"} &nbsp;|&nbsp;
+          <strong>Category:</strong> ${item.category_name || "-"}
+        `;
+      } catch (err) {
+        out.textContent = `Lookup error: ${err.message}`;
+      }
+    });
+
+    // Three.js 3D Scene
+    const canvas = document.getElementById("canvas-3d");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060a14, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0, 14);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const p1 = new THREE.PointLight(0xfacc15, 2.6, 45);
+    p1.position.set(6, 6, 8);
+    scene.add(p1);
+    const p2 = new THREE.PointLight(0x38bdf8, 2.2, 45);
+    p2.position.set(-6, -4, 6);
+    scene.add(p2);
+
+    const heroGroup = new THREE.Group();
+    heroGroup.position.set(window.innerWidth > 900 ? 4.3 : 0, 0.4, 0);
+    scene.add(heroGroup);
+
+    const wireCore = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, wireframe: true })
+    );
+    heroGroup.add(wireCore);
+
+    const innerSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.3, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3, metalness: 0.65 })
+    );
+    heroGroup.add(innerSphere);
+
+    const orbitA = new THREE.Mesh(
+      new THREE.TorusGeometry(3.2, 0.055, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    orbitA.rotation.x = Math.PI / 3;
+    heroGroup.add(orbitA);
+
+    const orbitB = new THREE.Mesh(
+      new THREE.TorusGeometry(3.95, 0.045, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    orbitB.rotation.y = Math.PI / 4;
+    heroGroup.add(orbitB);
+
+    const starCount = 900;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i++) {
+      starPos[i] = (Math.random() - 0.5) * 48;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ color: 0xfde047, size: 0.075, transparent: true, opacity: 0.6 })
+    );
+    scene.add(stars);
+
+    let mx = 0, my = 0;
+    window.addEventListener("mousemove", (e) => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      my = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      heroGroup.position.x = window.innerWidth > 900 ? 4.3 : 0;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      wireCore.rotation.y += 0.006;
+      wireCore.rotation.x += 0.003;
+      orbitA.rotation.z += 0.007;
+      orbitB.rotation.x -= 0.006;
+      stars.rotation.y += 0.0007;
+
+      heroGroup.rotation.y += (mx * 0.55 - heroGroup.rotation.y) * 0.05;
+      heroGroup.rotation.x += (-my * 0.35 - heroGroup.rotation.x) * 0.05;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    setLanguage("en");
+  </script>
+</body>
+</html>
